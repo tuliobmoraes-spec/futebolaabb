@@ -1,0 +1,384 @@
+{
+ "v": 1,
+ "upd": "2026-11-20T11:30:00-03:00",
+ "minJ": 5,
+ "p": [
+  {
+   "id": "p1",
+   "nome": "Kako",
+   "conv": false,
+   "g0": 42,
+   "j0": 29,
+   "k0": 0
+  },
+  {
+   "id": "p2",
+   "nome": "Cristhian",
+   "conv": false,
+   "g0": 42,
+   "j0": 39,
+   "k0": 0
+  },
+  {
+   "id": "p3",
+   "nome": "Túlio",
+   "conv": false,
+   "g0": 35,
+   "j0": 31,
+   "k0": 5
+  },
+  {
+   "id": "p4",
+   "nome": "Vagner",
+   "conv": false,
+   "g0": 34,
+   "j0": 22,
+   "k0": 0
+  },
+  {
+   "id": "p5",
+   "nome": "Léo",
+   "conv": false,
+   "g0": 34,
+   "j0": 27,
+   "k0": 0
+  },
+  {
+   "id": "p6",
+   "nome": "Moisés",
+   "conv": false,
+   "g0": 26,
+   "j0": 30,
+   "k0": 0
+  },
+  {
+   "id": "p7",
+   "nome": "Guta",
+   "conv": false,
+   "g0": 20,
+   "j0": 27,
+   "k0": 0
+  },
+  {
+   "id": "p8",
+   "nome": "Ney",
+   "conv": false,
+   "g0": 18,
+   "j0": 29,
+   "k0": 0
+  },
+  {
+   "id": "p9",
+   "nome": "Tiago",
+   "conv": false,
+   "g0": 16,
+   "j0": 18,
+   "k0": 0
+  },
+  {
+   "id": "p10",
+   "nome": "Henrique",
+   "conv": false,
+   "g0": 16,
+   "j0": 39,
+   "k0": 0
+  },
+  {
+   "id": "p11",
+   "nome": "Renatão",
+   "conv": false,
+   "g0": 12,
+   "j0": 17,
+   "k0": 0
+  },
+  {
+   "id": "p12",
+   "nome": "Amauri",
+   "conv": false,
+   "g0": 11,
+   "j0": 16,
+   "k0": 0
+  },
+  {
+   "id": "p13",
+   "nome": "Enzo",
+   "conv": true,
+   "g0": 10,
+   "j0": 5,
+   "k0": 0
+  },
+  {
+   "id": "p14",
+   "nome": "Heron",
+   "conv": false,
+   "g0": 10,
+   "j0": 26,
+   "k0": 0
+  },
+  {
+   "id": "p15",
+   "nome": "Ricardo",
+   "conv": true,
+   "g0": 9,
+   "j0": 6,
+   "k0": 0
+  },
+  {
+   "id": "p16",
+   "nome": "Araújo",
+   "conv": false,
+   "g0": 9,
+   "j0": 20,
+   "k0": 0
+  },
+  {
+   "id": "p17",
+   "nome": "Willian",
+   "conv": false,
+   "g0": 8,
+   "j0": 18,
+   "k0": 0
+  },
+  {
+   "id": "p18",
+   "nome": "Bruno Aguiar",
+   "conv": false,
+   "g0": 8,
+   "j0": 22,
+   "k0": 0
+  },
+  {
+   "id": "p19",
+   "nome": "Igor",
+   "conv": false,
+   "g0": 8,
+   "j0": 26,
+   "k0": 0
+  },
+  {
+   "id": "p20",
+   "nome": "Isa",
+   "conv": true,
+   "g0": 5,
+   "j0": 7,
+   "k0": 0
+  },
+  {
+   "id": "p21",
+   "nome": "Bruno",
+   "conv": false,
+   "g0": 5,
+   "j0": 9,
+   "k0": 0
+  },
+  {
+   "id": "p22",
+   "nome": "Willian Braga",
+   "conv": false,
+   "g0": 5,
+   "j0": 17,
+   "k0": 0
+  },
+  {
+   "id": "p23",
+   "nome": "Breno",
+   "conv": false,
+   "g0": 5,
+   "j0": 24,
+   "k0": 0
+  },
+  {
+   "id": "p24",
+   "nome": "Canela",
+   "conv": false,
+   "g0": 4,
+   "j0": 7,
+   "k0": 0
+  },
+  {
+   "id": "p25",
+   "nome": "Xandão",
+   "conv": false,
+   "g0": 3,
+   "j0": 12,
+   "k0": 0
+  },
+  {
+   "id": "p26",
+   "nome": "Pi",
+   "conv": false,
+   "g0": 3,
+   "j0": 13,
+   "k0": 0
+  },
+  {
+   "id": "p27",
+   "nome": "Sengik",
+   "conv": true,
+   "g0": 2,
+   "j0": 3,
+   "k0": 0
+  },
+  {
+   "id": "p28",
+   "nome": "Fábio",
+   "conv": true,
+   "g0": 2,
+   "j0": 4,
+   "k0": 0
+  },
+  {
+   "id": "p29",
+   "nome": "Paulinho",
+   "conv": false,
+   "g0": 2,
+   "j0": 6,
+   "k0": 0
+  },
+  {
+   "id": "p30",
+   "nome": "Eduardo",
+   "conv": false,
+   "g0": 2,
+   "j0": 15,
+   "k0": 0
+  },
+  {
+   "id": "p31",
+   "nome": "Fabiano",
+   "conv": true,
+   "g0": 1,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p32",
+   "nome": "Func. Bolo",
+   "conv": true,
+   "g0": 1,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p33",
+   "nome": "Ray",
+   "conv": true,
+   "g0": 1,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p34",
+   "nome": "Bozo",
+   "conv": true,
+   "g0": 1,
+   "j0": 3,
+   "k0": 0
+  },
+  {
+   "id": "p35",
+   "nome": "André",
+   "conv": true,
+   "g0": 0,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p36",
+   "nome": "Bolo",
+   "conv": false,
+   "g0": 0,
+   "j0": 12,
+   "k0": 0
+  },
+  {
+   "id": "p37",
+   "nome": "Colares",
+   "conv": true,
+   "g0": 0,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p38",
+   "nome": "Cristhian",
+   "conv": true,
+   "g0": 0,
+   "j0": 12,
+   "k0": 0
+  },
+  {
+   "id": "p39",
+   "nome": "Dionatan",
+   "conv": true,
+   "g0": 0,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p40",
+   "nome": "Douglas",
+   "conv": true,
+   "g0": 0,
+   "j0": 5,
+   "k0": 0
+  },
+  {
+   "id": "p41",
+   "nome": "Dudu",
+   "conv": true,
+   "g0": 0,
+   "j0": 2,
+   "k0": 0
+  },
+  {
+   "id": "p42",
+   "nome": "Fagundes",
+   "conv": true,
+   "g0": 0,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p43",
+   "nome": "Gulu",
+   "conv": true,
+   "g0": 0,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p44",
+   "nome": "Gustavo",
+   "conv": false,
+   "g0": 0,
+   "j0": 18,
+   "k0": 0
+  },
+  {
+   "id": "p45",
+   "nome": "Nathan",
+   "conv": true,
+   "g0": 0,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p46",
+   "nome": "Rafael",
+   "conv": true,
+   "g0": 0,
+   "j0": 1,
+   "k0": 0
+  },
+  {
+   "id": "p47",
+   "nome": "Tom",
+   "conv": true,
+   "g0": 0,
+   "j0": 2,
+   "k0": 0
+  }
+ ],
+ "m": []
+}
