@@ -59,6 +59,7 @@ td.g{font-family:"Barlow Condensed";font-weight:700;font-size:20px}
 .tag{font-size:12px;color:var(--yd);border:1px solid currentColor;border-radius:99px;padding:0 7px;margin-left:6px;white-space:nowrap}
 .trk{width:30%}.trk i{display:block;height:8px;border-radius:4px;background:var(--g1)}
 .note{color:var(--mute);font-size:14px}
+.msg.err{background:light-dark(#fde8e6,#4a1712);color:var(--bad);border:1px solid currentColor}
 .msg{background:var(--y);color:#3d2c00;border-radius:8px;padding:10px 14px;margin-bottom:14px}
 .sum{position:sticky;top:49px;z-index:4;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:8px}
 .sum b{font-family:"Barlow Condensed";font-size:24px}
@@ -83,6 +84,7 @@ const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\n/g,''))
 const b64e=t=>{const u=new TextEncoder().encode(t);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const tok=()=>{try{return localStorage.getItem('art-token')||''}catch(e){return ''}};
 const gh=(url,opt={})=>fetch(url,{...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok(),...(opt.headers||{})}});
+async function canWrite(){try{const r=await gh('https://api.github.com/repos/'+OWNER+'/'+REPO);if(!r.ok)return false;const j=await r.json();return !!(j.permissions&&j.permissions.push)}catch(e){return true}}
 async function loadAdmin(){const res=await gh(API+'?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('GitHub respondeu '+res.status);const j=await res.json();sha=j.sha;S=JSON.parse(b64d(j.content));norm()}
 async function loadPublic(){const res=await fetch(FILE+'?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('não achei '+FILE);S=await res.json();norm()}
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -99,17 +101,19 @@ function ranked(sort){let a=totals().filter(x=>ui.conv||!x.conv);
   else a.sort((a,b)=>b.g-a.g||b.md-a.md||a.nome.localeCompare(b.nome));return a}
 
 
-async function save(tabAfter,okMsg){S.v=(S.v||0)+1;S.upd=new Date().toISOString();
-  ui.msg='Salvando…';render();
+async function save(tabAfter,okMsg){const back=ui.tab;S.v=(S.v||0)+1;S.upd=new Date().toISOString();
+  ui.msg='Salvando…';render();let err='';
   try{const body={message:okMsg+' ('+new Date().toLocaleString('pt-BR')+')',content:b64e(JSON.stringify(S,null,1)),sha};
     const res=await gh(API,{method:'PUT',body:JSON.stringify(body)});
-    if(res.status===409||res.status===422){await loadAdmin();ui.msg='Os dados mudaram no GitHub enquanto você editava. Recarreguei a versão atual; confira e lance de novo.';ui.draft=null;ui.editP=null;ui.tab=tabAfter;render();return}
-    if(res.status===401||res.status===403||res.status===404){ui.msg='O token não tem permissão para gravar. Confira na Área do administrador.';render();return}
-    if(!res.ok)throw new Error('GitHub respondeu '+res.status);
-    sha=(await res.json()).content.sha;try{localStorage.removeItem('art-draft')}catch(e){}
-    ui.msg=okMsg+'. Em cerca de 1 minuto o link público mostra a atualização.'}
-  catch(e){ui.msg='Não consegui salvar: '+esc(e.message||e)+'. Tente de novo.'}
-  ui.tab=tabAfter;history.replaceState(null,'','#'+tabAfter);render()}
+    if(res.status===409||res.status===422)err='Os dados mudaram no GitHub enquanto você editava. Recarreguei a versão atual; confira e salve de novo.';
+    else if(res.status===401)err='O token expirou ou foi apagado. Gere um novo e entre de novo na Área do administrador.';
+    else if(res.status===403||res.status===404)err='O token não tem permissão de gravar no futebolaabb. Ele precisa de “Contents: Read and write” e do repositório futebolaabb selecionado.';
+    else if(!res.ok)err='GitHub respondeu '+res.status+'.';
+    else{sha=(await res.json()).content.sha;try{localStorage.removeItem('art-draft')}catch(e){}
+      ui.draft=null;ui.editP=null;ui.err='';ui.msg=okMsg+' no GitHub. Em cerca de 1 minuto o link público mostra a atualização.';ui.tab=tabAfter;history.replaceState(null,'','#'+tabAfter);render();return}}
+  catch(e){err='Sem conexão com o GitHub ('+esc(e.message||e)+').'}
+  try{await loadAdmin()}catch(e){}
+  ui.msg='';ui.err='<b>Não foi salvo.</b> '+err+' Seu lançamento continua aqui para tentar de novo.';ui.tab=back;render()}
 
 let firstPod=true;
 function hero(){const r=ranked('gols'),t=r.slice(0,3),tg=totals().reduce((s,x)=>s+x.g,0);
@@ -182,7 +186,7 @@ function render(){if(!S){app.innerHTML='<main class="band"><div class="wrap"><p 
   const tabs=[['ranking','Ranking'],['lancar','Lançar jogo'],['historico','Histórico'],['jogadores','Jogadores']].filter(t=>!ro||t[0]==='ranking'||t[0]==='historico');
   const body={ranking:vRanking,lancar:vLancar,historico:vHist,jogadores:vJog}[ui.tab]();
   app.innerHTML=hero()+`<nav>${tabs.map(t=>`<button data-a="tab" data-v="${t[0]}" class="${ui.tab==t[0]?'on':''}">${t[1]}</button>`).join('')}</nav>
-  <main class="band"><div class="wrap">${ui.msg?`<p class="msg">${ui.msg}</p>`:''}${body}${adminBox()}</div></main>`;
+  <main class="band"><div class="wrap">${ui.err?`<p class="msg err">${ui.err}</p>`:''}${ui.msg?`<p class="msg">${ui.msg}</p>`:''}${body}${adminBox()}</div></main>`;
   ui.msg='';firstPod=false;if(ui.tab==='lancar')sumUp()}
 
 function copy(txt,box){const ok=()=>{ui.msg='Copiado! É só colar no grupo.';render()};
@@ -196,7 +200,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
   else if(a==='conv'){ui.conv=b.checked;ls.set('art-pref',{sort:ui.sort,conv:ui.conv});render()}
   else if(a==='zap')copy(zapText(),'zapbox');
   else if(a==='img')makeImg();
-  else if(a==='login'){const t=document.getElementById('tk').value.trim();if(!t)return;try{localStorage.setItem('art-token',t)}catch(e){}ui.msg='';boot()}
+  else if(a==='login'){const t=document.getElementById('tk').value.trim();if(!t)return;try{localStorage.setItem('art-token',t)}catch(e){}ui.msg='';ui.err='';boot()}
   else if(a==='logout'){try{localStorage.removeItem('art-token')}catch(e){}mode='leitura';ui.tab='ranking';render()}
   else if(a==='dlimg')dlImg();
   else if(a==='tog'){if(b.checked)d.pres[rid]=d.pres[rid]||0;else{delete d.pres[rid];delete d.time[rid];d.gk=d.gk.filter(i=>i!==rid)}refreshRow(rid)}
@@ -209,12 +213,12 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
   else if(a==='savem'){if(!Object.keys(d.pres).length){ui.msg='Marque pelo menos um jogador antes de salvar.';render();return}
     const gk=d.gk.filter(i=>i in d.pres),time={};for(const i in d.time)if(i in d.pres)time[i]=d.time[i];const placar=d.pv!==''&&d.pp!==''?{v:Math.max(0,+d.pv||0),p:Math.max(0,+d.pp||0)}:null;
     if(d.id){const m=S.m.find(x=>x.id===d.id);Object.assign(m,{data:d.data,pres:d.pres,gk,time,placar})}else S.m.push({id:'m'+Date.now(),data:d.data,pres:d.pres,gk,time,placar});
-    ui.draft=null;save('ranking','Jogo salvo')}
+    save('ranking','Jogo salvo')}
   else if(a==='edit'){ui.draft=newDraft(S.m.find(m=>m.id===v));ui.tab='lancar';render()}
   else if(a==='cancel'){ui.draft=newDraft();try{localStorage.removeItem('art-draft')}catch(e){}render()}
   else if(a==='askdel'){ui.del=v;render()}else if(a==='nodel'){ui.del=null;render()}
   else if(a==='delm'){S.m=S.m.filter(m=>m.id!==v);ui.del=null;save('historico','Jogo excluído')}
-  else if(a==='savep'){const P=ui.editP.filter(p=>p.nome.trim());S.p=P.map(p=>({...p,nome:p.nome.trim(),g0:Math.max(0,+p.g0||0),j0:Math.max(0,+p.j0||0),k0:Math.max(0,+p.k0||0)}));S.minJ=Math.max(1,+document.getElementById('minj').value||5);ui.editP=null;save('ranking','Alterações salvas')}
+  else if(a==='savep'){const P=ui.editP.filter(p=>p.nome.trim());S.p=P.map(p=>({...p,nome:p.nome.trim(),g0:Math.max(0,+p.g0||0),j0:Math.max(0,+p.j0||0),k0:Math.max(0,+p.k0||0)}));S.minJ=Math.max(1,+document.getElementById('minj').value||5);save('ranking','Alterações salvas')}
   else if(a==='copybk')copy(JSON.stringify(S),'bk');
   else if(a==='askrest'){ui.del='rest';render()}
   else if(a==='rest'){try{const n=JSON.parse(document.getElementById('bk').value);if(!Array.isArray(n.p)||!Array.isArray(n.m))throw 0;S=n;ui.del=null;ui.editP=null;save('ranking','Backup restaurado')}catch(err){ui.msg='Esse texto não é um backup válido.';ui.del=null;render()}}
@@ -254,7 +258,7 @@ async function makeImg(){try{await document.fonts.ready}catch(e){}
 async function dlImg(){if(!lastFile)return;try{await navigator.share({files:[lastFile],text:'Artilharia da quinta'})}catch(e){}}
 
 async function boot(){render();
-  if(tok()){try{await loadAdmin();mode='admin';ui.msg=ui.msg||''}catch(e){mode='leitura';ui.msg='Token recusado pelo GitHub ('+esc(e.message)+'). Confira na Área do administrador.'}}
+  if(tok()){try{await loadAdmin();if(await canWrite())mode='admin';else{mode='leitura';ui.err='Este token só consegue ler, não gravar. Gere um token com o repositório futebolaabb e “Contents: Read and write”, e cole na Área do administrador.'}}catch(e){mode='leitura';ui.msg='Token recusado pelo GitHub ('+esc(e.message)+'). Confira na Área do administrador.'}}
   if(!S){try{await loadPublic()}catch(e){ui.msg='Não consegui carregar os dados: '+esc(e.message);render();return}}
   render()}
 boot();
