@@ -54,6 +54,19 @@ td.g{font-family:"Barlow Condensed";font-weight:700;font-size:20px}
 .tcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:10px}
 .tcol{border-top:4px solid var(--line);padding-top:6px}.tcol h3{margin:0 0 4px;font:700 18px "Barlow Condensed"}.tcol ul{margin:0;padding-left:18px}
 .tv-b{border-color:#1f7a43}.tp-b{border-color:light-dark(#141414,#cfd6d1)}
+.plink{background:none;border:0;padding:0;min-height:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.back{margin-bottom:10px}.phead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.phead h2{font-size:clamp(32px,6vw,44px);margin:0;line-height:1.05}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column}
+.tile b{font:700 clamp(28px,5vw,38px)/1 "Barlow Condensed"}.tile span{font-size:14px;color:var(--mute)}.tile small{font-size:13px;color:var(--mute)}
+.sec{font:700 22px "Barlow Condensed";margin:22px 0 0}
+.wdl{display:flex;height:30px;border-radius:8px;overflow:hidden;font:700 14px Barlow;color:#fff}.wdl i{display:grid;place-items:center;font-style:normal}.wdl .w{background:#1f7a43}.wdl .e{background:#8a958e}.wdl .d{background:#c0392b}
+.facts{list-style:none;padding:0;margin:12px 0}.facts li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.facts span{color:var(--mute)}
+.gbars{margin-top:8px}.gb{display:grid;grid-template-columns:48px minmax(0,1fr) 28px;gap:10px;align-items:center;padding:3px 0;font-size:14px}.gb div{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.gb i{display:block;height:100%;background:var(--y)}.gb b{text-align:right;font-family:"Barlow Condensed";font-size:18px}
+.plist{margin-top:8px}.pg{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.pg .d{width:46px;color:var(--mute)}.pg .sc{font:700 20px "Barlow Condensed";min-width:52px}.pg .gg{margin-left:auto;font-weight:600}
+.tn.sm{font-size:15px;padding:2px 8px}.rb{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px}.rb.V{background:#dff3e6;color:#14532d}.rb.E{background:#e7ebe8;color:#33413a}.rb.D{background:#fbe1de;color:#8f1d12}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.anos{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.anos button{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;min-height:38px;padding:4px 16px}.anos button.on{background:#fff;color:#173d27;border-color:#fff}
 .gkb{min-height:36px;padding:4px 10px;font-size:13px}.gkb.on{background:var(--y);color:#3d2c00;border-color:var(--y)}.gkb:disabled{opacity:.35;cursor:default}
 #imgbox img{display:block;max-width:100%;border-radius:10px;margin:14px 0;box-shadow:0 4px 18px rgba(0,0,0,.18)}
 .tag{font-size:12px;color:var(--yd);border:1px solid currentColor;border-radius:99px;padding:0 7px;margin-left:6px;white-space:nowrap}
@@ -89,14 +102,30 @@ async function loadAdmin(){const res=await gh(API+'?t='+Date.now(),{cache:'no-st
 async function loadPublic(){const res=await fetch(FILE+'?t='+Date.now(),{cache:'no-store'});if(!res.ok)throw new Error('não achei '+FILE);S=await res.json();norm()}
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const pref=ls.get('art-pref')||{};
-const ui={tab:['ranking','lancar','historico','jogadores'].includes(location.hash.slice(1))?location.hash.slice(1):'ranking',sort:pref.sort||'gols',conv:pref.conv!==false,msg:'',del:null,draft:null,editP:null};
+const H0=location.hash.slice(1),ui={ano:pref.ano||'',pid:/^jogador-/.test(H0)?H0.slice(8):null,tab:/^jogador-/.test(H0)?'jogador':['ranking','lancar','historico','jogadores'].includes(H0)?H0:'ranking',sort:pref.sort||'gols',conv:pref.conv!==false,msg:'',del:null,draft:null,editP:null};
 const today=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()-4+7)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fd=s=>{const[y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 const fm=x=>x.toFixed(2).replace('.',',');
 const pName=id=>{const p=S.p.find(x=>x.id===id);return p?p.nome+(p.conv?' (conv.)':''):'?'};
 
-function totals(){const t={};S.p.forEach(p=>t[p.id]={...p,g:p.g0,j:p.j0,k:p.k0});S.m.forEach(m=>{for(const id in m.pres)if(t[id]){t[id].g+=m.pres[id];t[id].j++;if(m.gk.includes(id))t[id].k++}});return Object.values(t).map(x=>({...x,jl:x.j-x.k,md:x.j-x.k>0?x.g/(x.j-x.k):0}))}
-function ranked(sort){let a=totals().filter(x=>ui.conv||!x.conv);
+const BASE=()=>String(S.baseAno||2026);
+const years=()=>[...new Set([BASE(),...S.m.map(m=>m.data.slice(0,4))])].sort().reverse();
+const curAno=()=>ui.ano==='todos'||years().includes(ui.ano)?ui.ano:years()[0];
+const MS=(all)=>{const a=all?'todos':curAno();return a==='todos'?S.m:S.m.filter(m=>m.data.slice(0,4)===a)};
+const baseOn=(all)=>{const a=all?'todos':curAno();return a==='todos'||a===BASE()};
+const anoLbl=()=>curAno()==='todos'?'todos os anos':curAno();
+function totals(all){const t={},b=baseOn(all);S.p.forEach(p=>t[p.id]={...p,g:b?p.g0:0,j:b?p.j0:0,k:b?p.k0:0});MS(all).forEach(m=>{for(const id in m.pres)if(t[id]){t[id].g+=m.pres[id];t[id].j++;if(m.gk.includes(id))t[id].k++}});return Object.values(t).map(x=>({...x,jl:x.j-x.k,md:x.j-x.k>0?x.g/(x.j-x.k):0}))}
+function pstats(id){const L=[...MS()].filter(m=>id in m.pres).sort((a,b)=>a.data.localeCompare(b.data)).map(m=>{const T=m.time||{},t=T[id]||null,o=t==='v'?'p':'v',pl=m.placar;
+  let res=null,my=null,op=null;if(pl&&t){my=pl[t];op=pl[o];res=my>op?'V':my<op?'D':'E'}
+  return {m,data:m.data,t,g:m.pres[id],gk:(m.gk||[]).includes(id),res,my,op}});
+  const R=L.filter(x=>x.res),V=R.filter(x=>x.res==='V').length,E=R.filter(x=>x.res==='E').length,D=R.length-V-E;
+  let st=0,sr=null;for(let i=R.length-1;i>=0;i--){if(sr===null)sr=R[i].res;if(R[i].res!==sr)break;st++}
+  const G=L.filter(x=>x.gk&&x.op!==null),best=L.reduce((b,x)=>x.g>(b?b.g:0)?x:b,null);
+  return {L,R,V,E,D,ap:R.length?(3*V+E)/(3*R.length):null,ga:L.reduce((a,x)=>a+x.g,0),best,st,sr,
+    tv:L.filter(x=>x.t==='v').length,tp:L.filter(x=>x.t==='p').length,gkn:L.filter(x=>x.gk).length,sof:G.reduce((a,x)=>a+x.op,0),sofn:G.length}}
+const pct=x=>x===null?'–':Math.round(x*100)+'%';
+const appStart=()=>{const m=MS();return m.length?fd([...m].map(m=>m.data).sort()[0]):''};
+function ranked(sort){let a=totals().filter(x=>x.j>0&&(ui.conv||!x.conv));
   if(sort==='media')a=a.filter(x=>x.jl>=S.minJ).sort((a,b)=>b.md-a.md||b.g-a.g);
   else a.sort((a,b)=>b.g-a.g||b.md-a.md||a.nome.localeCompare(b.nome));return a}
 
@@ -116,29 +145,54 @@ async function save(tabAfter,okMsg){const back=ui.tab;S.v=(S.v||0)+1;S.upd=new D
   ui.msg='';ui.err='<b>Não foi salvo.</b> '+err+' Seu lançamento continua aqui para tentar de novo.';ui.tab=back;render()}
 
 let firstPod=true;
-function hero(){const r=ranked('gols'),t=r.slice(0,3),tg=totals().reduce((s,x)=>s+x.g,0);
+function hero(){const r=ranked('gols'),t=r.slice(0,3),tg=totals().reduce((s,x)=>s+x.g,0),nm=MS().length,np=totals().filter(x=>x.j>0).length,ys=years();
   const slot=(x,i)=>x?`<div class="pl p${i+1}"><div class="nm">${esc(x.nome)}</div><div class="gl"><b>${x.g}</b>gols</div><div class="blk">${i+1}</div></div>`:'<div></div>';
   const up=new Date(S.upd);
   return `<header class="band pitch"><div class="wrap"><h1>Artilharia da quinta</h1><p class="meta">AABB Osório · quintas, 19h30</p>
-  <div class="chips"><span>${tg} gols</span><span>${S.p.length} jogadores</span><span>${S.m.length} jogo${S.m.length==1?'':'s'} lançado${S.m.length==1?'':'s'} no app</span><span>Atualizado ${up.toLocaleDateString('pt-BR')}</span></div>
+  <div class="anos" role="group" aria-label="Temporada">${[...ys,'todos'].map(y=>`<button data-a="ano" data-v="${y}" class="${curAno()===y?'on':''}">${y==='todos'?'Todos':y}</button>`).join('')}</div>
+  <div class="chips"><span>${tg} gols</span><span>${np} jogadores</span><span>${nm} jogo${nm==1?'':'s'} lançado${nm==1?'':'s'} no app</span><span>Atualizado ${up.toLocaleDateString('pt-BR')}</span></div>
   <div class="pod${firstPod?' first':''}">${slot(t[1],1)}${slot(t[0],0)}${slot(t[2],2)}</div></div></header>`}
 
-function vRanking(){const r=ranked(ui.sort),max=Math.max(1,...r.map(x=>x.g));
-  return `<div class="bar"><div class="seg"><button data-a="sort" data-v="gols" class="${ui.sort=='gols'?'on':''}">Por gols</button><button data-a="sort" data-v="media" class="${ui.sort=='media'?'on':''}">Por média</button></div>
+function vVit(){const a=totals().filter(x=>ui.conv||!x.conv).map(x=>({...x,...pstats(x.id)})).filter(x=>x.R.length).sort((a,b)=>b.V-a.V||b.ap-a.ap||a.D-b.D||a.nome.localeCompare(b.nome));
+  return `<div class="bar"><div class="seg"><button data-a="sort" data-v="gols">Por gols</button><button data-a="sort" data-v="media">Por média</button><button data-a="sort" data-v="vit" class="on">Vitórias</button></div>
+  <label><input type="checkbox" data-a="conv" ${ui.conv?'checked':''}> Mostrar convidados</label></div>
+  <p class="note">Conta os jogos lançados no app desde ${appStart()} que têm placar e escalação. Aproveitamento: vitória vale 3, empate 1. Toque no nome para ver tudo do jogador.</p>
+  ${a.length?`<table><thead><tr><th>#</th><th>Jogador</th><th class="n">V</th><th class="n">E</th><th class="n">D</th><th class="n">Aprov.</th></tr></thead><tbody>
+  ${a.map((x,i)=>`<tr class="r${i+1}"><td><span class="pos">${i+1}</span></td><td><button class="plink" data-a="pl" data-v="${x.id}">${esc(x.nome)}</button>${x.conv?'<span class="tag">convidado</span>':''}</td><td class="n g">${x.V}</td><td class="n">${x.E}</td><td class="n">${x.D}</td><td class="n">${pct(x.ap)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Ainda não há jogos com placar e times lançados.</p>'}`}
+function vRanking(){if(ui.sort==='vit')return vVit();const r=ranked(ui.sort),max=Math.max(1,...r.map(x=>x.g));
+  return `<div class="bar"><div class="seg"><button data-a="sort" data-v="gols" class="${ui.sort=='gols'?'on':''}">Por gols</button><button data-a="sort" data-v="media" class="${ui.sort=='media'?'on':''}">Por média</button><button data-a="sort" data-v="vit" class="${ui.sort=='vit'?'on':''}">Vitórias</button></div>
   <label><input type="checkbox" data-a="conv" ${ui.conv?'checked':''}> Mostrar convidados</label>
   <button data-a="zap">Copiar texto</button><button data-a="img" class="pri">Gerar imagem</button></div><div id="imgbox"></div>
-  ${ui.sort=='media'?`<p class="note">Ranking de média considera quem tem pelo menos ${S.minJ} jogos na linha.</p>`:''}<p class="note">Jogos no gol contam como presença, mas ficam fora da média.</p>
+  ${ui.sort=='media'?`<p class="note">Ranking de média considera quem tem pelo menos ${S.minJ} jogos na linha.</p>`:''}<p class="note">Jogos no gol contam como presença, mas ficam fora da média. Toque no nome para ver as estatísticas do jogador.</p>
   <table><thead><tr><th>#</th><th>Jogador</th><th class="trk"></th><th class="n">Gols</th><th class="n">Jogos</th><th class="n">Média</th></tr></thead><tbody>
-  ${r.map((x,i)=>`<tr class="r${i+1}"><td><span class="pos">${i+1}</span></td><td>${esc(x.nome)}${x.conv?'<span class="tag">convidado</span>':''}</td><td class="trk"><i style="width:${x.g/max*100}%"></i></td><td class="n g">${x.g}</td><td class="n">${x.j}${x.k?`<small class="gkn">${x.k} no gol</small>`:''}</td><td class="n">${fm(x.md)}</td></tr>`).join('')}
+  ${r.map((x,i)=>`<tr class="r${i+1}"><td><span class="pos">${i+1}</span></td><td><button class="plink" data-a="pl" data-v="${x.id}">${esc(x.nome)}</button>${x.conv?'<span class="tag">convidado</span>':''}</td><td class="trk"><i style="width:${x.g/max*100}%"></i></td><td class="n g">${x.g}</td><td class="n">${x.j}${x.k?`<small class="gkn">${x.k} no gol</small>`:''}</td><td class="n">${fm(x.md)}</td></tr>`).join('')}
   </tbody></table><div id="zapbox"></div>`}
 
+function vPlayer(){const x=totals().find(t=>t.id===ui.pid);if(!x)return '<p class="note">Jogador não encontrado.</p>';if(!x.j)return `<button data-a="tab" data-v="ranking" class="back">← Ranking</button><h2>${esc(x.nome)}</h2><p class="note">Não jogou em ${anoLbl()}.</p>`;
+  const s=pstats(x.id),pos=ranked('gols').findIndex(t=>t.id===x.id)+1,all=totals().sort((a,b)=>b.g-a.g),posAll=all.findIndex(t=>t.id===x.id)+1;
+  const tile=(n,l,sub)=>`<div class="tile"><b>${n}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  const resTxt={V:'Vitória',E:'Empate',D:'Derrota'},rs=s.R.length,mx=Math.max(1,...s.L.map(y=>y.g));
+  const seq=s.st>1?`${s.st} ${({V:'vitórias',E:'empates',D:'derrotas'})[s.sr]} seguidas`:s.sr?'Último jogo: '+resTxt[s.sr].toLowerCase():'–';
+  return `<button data-a="tab" data-v="ranking" class="back">← Ranking</button>
+  <div class="phead"><h2>${esc(x.nome)}</h2><span class="tag">${curAno()==='todos'?'todos os anos':'temporada '+curAno()}</span>${x.conv?'<span class="tag">convidado</span>':''}</div>
+  <div class="tiles">${tile(posAll+'º','na artilharia',x.conv&&!ui.conv?'':'')}${tile(x.g,'gols')}${tile(x.j,'jogos',x.k?x.k+' no gol':'')}${tile(fm(x.md),'gols por jogo',x.k?'sem contar jogos no gol':'')}</div>
+  <h3 class="sec">Desde ${appStart()||'o início do app'}</h3>
+  ${s.L.length?`<div class="tiles">${tile(s.L.length,'jogos lançados')}${tile(s.ga,'gols nesses jogos')}${tile(pct(s.ap),'aproveitamento',rs?`${s.V}V · ${s.E}E · ${s.D}D`:'sem placar')}${tile(s.best&&s.best.g?s.best.g:'0','maior nº de gols',s.best&&s.best.g?'em '+fd(s.best.data).slice(0,5):'')}</div>
+  ${rs?`<div class="wdl" role="img" aria-label="${s.V} vitórias, ${s.E} empates, ${s.D} derrotas">${s.V?`<i class="w" style="flex:${s.V}">${s.V}V</i>`:''}${s.E?`<i class="e" style="flex:${s.E}">${s.E}E</i>`:''}${s.D?`<i class="d" style="flex:${s.D}">${s.D}D</i>`:''}</div>`:''}
+  <ul class="facts"><li><span>Sequência</span><b>${seq}</b></li><li><span>Times</span><b>Verde ${s.tv} · Preto ${s.tp}</b></li>${s.gkn?`<li><span>No gol</span><b>${s.gkn} jogo${s.gkn>1?'s':''}${s.sofn?` · sofreu ${s.sof} (${fm(s.sof/s.sofn)} por jogo)`:''}</b></li>`:''}</ul>
+  <h3 class="sec">Gols por jogo</h3><div class="gbars">${s.L.map(y=>`<div class="gb"><span>${fd(y.data).slice(0,5)}</span><div><i style="width:${y.g/mx*100}%"></i></div><b>${y.g}</b></div>`).join('')}</div>
+  <h3 class="sec">Jogos</h3><div class="plist">${[...s.L].reverse().map(y=>`<div class="pg"><span class="d">${fd(y.data).slice(0,5)}</span>${y.t?`<span class="tn sm ${y.t==='v'?'tv-c':'tp-c'}">${y.t==='v'?'Verde':'Preto'}</span>`:''}<span class="sc">${y.m.placar?`${y.m.placar.v} × ${y.m.placar.p}`:''}</span>${y.res?`<span class="rb ${y.res}">${resTxt[y.res]}</span>`:''}<span class="gg">${y.gk?'no gol':y.g?y.g+(y.g>1?' gols':' gol'):''}</span></div>`).join('')}</div>`
+  :'<p class="note">Ainda não jogou nenhuma partida lançada no app.</p>'}
+  <div class="bar" style="margin-top:18px"><button data-a="pzap" class="pri">Copiar resumo</button></div><div id="pzapbox"></div>`}
+function pzap(){const x=totals().find(t=>t.id===ui.pid),s=pstats(x.id);
+  return `⚽ *${x.nome}* – Futebol de quinta AABB (${anoLbl()})\n${x.g} gols em ${x.j} jogos (média ${fm(x.md)})${x.k?`, ${x.k} no gol`:''}\n`+(s.R.length?`Desde ${appStart()}: ${s.V}V ${s.E}E ${s.D}D · aproveitamento ${pct(s.ap)}`:'')}
 function zapText(){const r=ranked(ui.sort).filter(x=>ui.sort=='media'||x.g>0),med=['🥇','🥈','🥉'];
-  return `⚽ *ARTILHARIA – FUTEBOL DE QUINTA*\nAABB Osório · atualizado em ${new Date(S.upd).toLocaleDateString('pt-BR')}\n${ui.sort=='media'?'Ranking por média (mín. '+S.minJ+' jogos)\n':''}\n`+
+  return `⚽ *ARTILHARIA – FUTEBOL DE QUINTA ${curAno()==='todos'?'(todos os anos)':curAno()}*\nAABB Osório · atualizado em ${new Date(S.upd).toLocaleDateString('pt-BR')}\n${ui.sort=='media'?'Ranking por média (mín. '+S.minJ+' jogos)\n':''}\n`+
   r.map((x,i)=>`${med[i]||(i+1)+'.'} ${x.nome}${x.conv?' (conv.)':''} – ${x.g} gol${x.g==1?'':'s'} (${x.j} j${x.k?', '+x.k+' no gol':''} · ${fm(x.md)})`).join('\n')}
 
 function newDraft(m){return m?{id:m.id,data:m.data,pres:{...m.pres},gk:[...(m.gk||[])],time:{...(m.time||{})},pv:m.placar?String(m.placar.v):'',pp:m.placar?String(m.placar.p):''}:{id:null,data:today(),pres:{},gk:[],time:{},pv:'',pp:''}}
 const teamSum=(pres,time,t)=>Object.entries(pres).filter(e=>time[e[0]]===t).reduce((a,e)=>a+e[1],0);
-function vLancar(){const d=ui.draft;const order=totals().sort((a,b)=>(a.conv-b.conv)||b.j-a.j||a.nome.localeCompare(b.nome));
+function vLancar(){const d=ui.draft;const order=totals(true).sort((a,b)=>(a.conv-b.conv)||b.j-a.j||a.nome.localeCompare(b.nome));
   const dup=!d.id&&S.m.find(m=>m.data===d.data);
   return `${d.id?`<p class="msg">Editando o jogo de ${fd(d.data)}.</p>`:''}
   <div class="bar"><label>Data do jogo <input type="date" id="dt" value="${d.data}"></label><input type="text" id="q" placeholder="Buscar jogador" aria-label="Buscar jogador"></div>
@@ -155,9 +209,9 @@ function row(x){const d=ui.draft,on=x.id in d.pres,g=d.pres[x.id]||0;
   <button class="gkb${d.gk.includes(x.id)?' on':''}" data-a="gk" ${on?'':'disabled'} aria-pressed="${d.gk.includes(x.id)}">No gol</button></div>
   <div class="step"><button data-a="dec" aria-label="Menos um gol">−</button><span>${g}</span><button data-a="inc" aria-label="Mais um gol">+</button></div></div>`}
 function sumUp(){const p=ui.draft.pres,t=ui.draft.time;const sj=document.getElementById('sj');if(!sj)return;document.getElementById('sv').textContent=teamSum(p,t,'v');document.getElementById('sp').textContent=teamSum(p,t,'p');sj.textContent=Object.keys(p).length;document.getElementById('sg').textContent=Object.values(p).reduce((a,b)=>a+b,0);ls.set('art-draft',ui.draft)}
-function refreshRow(id){const el=app.querySelector(`.pl-row[data-id="${id}"]`);const x=totals().find(t=>t.id===id);el.outerHTML=row(x);sumUp()}
+function refreshRow(id){const el=app.querySelector(`.pl-row[data-id="${id}"]`);const x=totals(true).find(t=>t.id===id);el.outerHTML=row(x);sumUp()}
 
-function vHist(){const ms=[...S.m].sort((a,b)=>b.data.localeCompare(a.data));const base=S.p.reduce((s,p)=>s+p.g0,0);
+function vHist(){const ms=[...MS()].sort((a,b)=>b.data.localeCompare(a.data));const base=S.p.reduce((s,p)=>s+p.g0,0);
   const who=(m,i)=>esc(pName(i))+(m.pres[i]>0?` <b>${m.pres[i]>1?m.pres[i]+'× ':''}⚽</b>`:'')+((m.gk||[]).includes(i)?' <span class="note">(gol)</span>':'');
   const col=(m,ids,t,cls)=>ids.length?`<div class="tcol ${cls}"><h3>${t}</h3><ul>${ids.sort((a,b)=>(m.pres[b]-m.pres[a])||pName(a).localeCompare(pName(b))).map(i=>'<li>'+who(m,i)+'</li>').join('')}</ul></div>`:'';
   return (ms.length?ms.map(m=>{const T=m.time||{},ids=Object.keys(m.pres),g=Object.values(m.pres).reduce((a,b)=>a+b,0);
@@ -166,8 +220,8 @@ function vHist(){const ms=[...S.m].sort((a,b)=>b.data.localeCompare(a.data));con
   const res=m.placar?(m.placar.v>m.placar.p?'Vitória do verde':m.placar.p>m.placar.v?'Vitória do preto':'Empate'):'';
   return `<div class="match"><h2>${fd(m.data)}</h2>${pl}<div class="note">${res?res+' · ':''}${ids.length} jogaram · ${g} gols na artilharia</div>
   ${V.length||P.length?`<div class="tcols">${col(m,V,'Verde','tv-b')}${col(m,P,'Preto','tp-b')}${col(m,N,'Sem time','')}</div>`:`<div>${ids.filter(i=>m.pres[i]>0).sort((a,b)=>m.pres[b]-m.pres[a]).map(i=>esc(pName(i))+' '+m.pres[i]).join(' · ')||'Sem gols lançados'}</div>${(m.gk||[]).length?`<div class="note">No gol: ${m.gk.map(i=>esc(pName(i))).join(', ')}</div>`:''}`}
-  ${mode!=='leitura'?`<div class="acts"><button data-a="edit" data-v="${m.id}">Editar</button>${ui.del===m.id?`<button class="warn" data-a="delm" data-v="${m.id}">Confirmar exclusão</button><button data-a="nodel">Manter</button>`:`<button class="warn" data-a="askdel" data-v="${m.id}">Excluir</button>`}</div>`:''}</div>`}).join(''):'<p class="note">Nenhum jogo lançado no app ainda. Use a aba “Lançar jogo” depois de cada quinta.</p>')+
-  `<div class="match"><h2>Antes do app</h2><div class="note">Totais da planilha original: ${base} gols. Ajuste na aba Jogadores, se precisar.</div></div>`}
+  ${mode!=='leitura'?`<div class="acts"><button data-a="edit" data-v="${m.id}">Editar</button>${ui.del===m.id?`<button class="warn" data-a="delm" data-v="${m.id}">Confirmar exclusão</button><button data-a="nodel">Manter</button>`:`<button class="warn" data-a="askdel" data-v="${m.id}">Excluir</button>`}</div>`:''}</div>`}).join(''):`<p class="note">Nenhum jogo lançado em ${anoLbl()}. Use a aba “Lançar jogo” depois de cada quinta.</p>`)+
+  (baseOn()?`<div class="match"><h2>Antes do app (${BASE()})</h2><div class="note">Totais da planilha original: ${base} gols. Ajuste na aba Jogadores, se precisar.</div></div>`:'')}
 
 function vJog(){const P=ui.editP;
   return `<p class="note">“Gols antes”, “Jogos antes” e “No gol antes” são os números da planilha antiga (jogos no gol já incluídos em “Jogos antes”). O que for lançado no app soma em cima.</p>
@@ -184,7 +238,7 @@ function render(){if(!S){app.innerHTML='<main class="band"><div class="wrap"><p 
   if(ui.tab==='jogadores'&&!ui.editP)ui.editP=S.p.map(p=>({...p}));
   const ro=mode==='leitura';if(ro&&(ui.tab==='lancar'||ui.tab==='jogadores'))ui.tab='ranking';
   const tabs=[['ranking','Ranking'],['lancar','Lançar jogo'],['historico','Histórico'],['jogadores','Jogadores']].filter(t=>!ro||t[0]==='ranking'||t[0]==='historico');
-  const body={ranking:vRanking,lancar:vLancar,historico:vHist,jogadores:vJog}[ui.tab]();
+  if(ui.tab==='jogador'&&!S.p.some(p=>p.id===ui.pid))ui.tab='ranking';const body={ranking:vRanking,lancar:vLancar,historico:vHist,jogadores:vJog,jogador:vPlayer}[ui.tab]();
   app.innerHTML=hero()+`<nav>${tabs.map(t=>`<button data-a="tab" data-v="${t[0]}" class="${ui.tab==t[0]?'on':''}">${t[1]}</button>`).join('')}</nav>
   <main class="band"><div class="wrap">${ui.err?`<p class="msg err">${ui.err}</p>`:''}${ui.msg?`<p class="msg">${ui.msg}</p>`:''}${body}${adminBox()}</div></main>`;
   ui.msg='';firstPod=false;if(ui.tab==='lancar')sumUp()}
@@ -196,8 +250,11 @@ function copy(txt,box){const ok=()=>{ui.msg='Copiado! É só colar no grupo.';re
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,d=ui.draft;
   const rid=b.closest('.pl-row')?.dataset.id;
   if(a==='tab'){ui.tab=v;ui.del=null;history.replaceState(null,'','#'+v);render()}
-  else if(a==='sort'){ui.sort=v;ls.set('art-pref',{sort:ui.sort,conv:ui.conv});render()}
-  else if(a==='conv'){ui.conv=b.checked;ls.set('art-pref',{sort:ui.sort,conv:ui.conv});render()}
+  else if(a==='pl'){ui.pid=v;ui.tab='jogador';history.replaceState(null,'','#jogador-'+v);render();scrollTo(0,app.querySelector('nav').offsetTop)}
+  else if(a==='pzap')copy(pzap(),'pzapbox');
+  else if(a==='sort'){ui.sort=v;ls.set('art-pref',{sort:ui.sort,conv:ui.conv,ano:ui.ano});render()}
+  else if(a==='ano'){ui.ano=v;ls.set('art-pref',{sort:ui.sort,conv:ui.conv,ano:v});render()}
+  else if(a==='conv'){ui.conv=b.checked;ls.set('art-pref',{sort:ui.sort,conv:ui.conv,ano:ui.ano});render()}
   else if(a==='zap')copy(zapText(),'zapbox');
   else if(a==='img')makeImg();
   else if(a==='login'){const t=document.getElementById('tk').value.trim();if(!t)return;try{localStorage.setItem('art-token',t)}catch(e){}ui.msg='';ui.err='';boot()}
@@ -236,7 +293,7 @@ async function makeImg(){try{await document.fonts.ready}catch(e){}
   const F=(w,s,f)=>`${w} ${s}px ${f==='c'?'"Barlow Condensed"':'Barlow'},sans-serif`;
   for(let x=0;x<W;x+=140){c.fillStyle='#1f7a43';c.fillRect(x,0,70,TOP);c.fillStyle='#1a6c3b';c.fillRect(x+70,0,70,TOP)}
   c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=3;c.beginPath();c.arc(W/2,330,150,0,7);c.stroke();c.beginPath();c.moveTo(0,330);c.lineTo(W,330);c.stroke();
-  c.fillStyle='#fff';c.font=F(700,72,'c');c.fillText('Artilharia da quinta',60,110);
+  c.fillStyle='#fff';c.font=F(700,72,'c');c.fillText('Artilharia da quinta'+(curAno()==='todos'?'':' '+curAno()),60,110);
   c.font=F(500,30);c.globalAlpha=.92;c.fillText('AABB Osório · atualizado em '+new Date(S.upd).toLocaleDateString('pt-BR')+(ui.sort==='media'?' · por média':''),60,158);c.globalAlpha=1;
   const pod=[[r[1],1,150,'#ffffff','#e7ece6','#173d27'],[r[0],0,200,'#ffd23f','#f0b90b','#3d2c00'],[r[2],2,115,'#f1c9a0','#d99c66','#4a2a0c']],bw=250,gap=30,x0=(W-3*bw-2*gap)/2;
   pod.forEach(([p,i,h,a,b,ink],k)=>{if(!p)return;const x=x0+k*(bw+gap),y=TOP-h,gr=c.createLinearGradient(0,y,0,TOP);gr.addColorStop(0,a);gr.addColorStop(1,b);
